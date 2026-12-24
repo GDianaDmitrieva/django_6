@@ -8,10 +8,15 @@ User = get_user_model()
 
 
 class Category(PublishedAndCreatedAt):
-    title = models.CharField('Заголовок', max_length=FIELDS_MAX_LENGTH)
-    description = models.TextField('Описание')
+    title = models.CharField(
+        max_length=FIELDS_MAX_LENGTH,
+        verbose_name='Заголовок'
+    )
+    description = models.TextField(
+        verbose_name='Описание'
+    )
     slug = models.SlugField(
-        'Идентификатор',
+        verbose_name='Идентификатор',
         help_text='Идентификатор страницы для URL; разрешены символы '
                   'латиницы, цифры, дефис и подчёркивание.',
         unique=True
@@ -26,7 +31,10 @@ class Category(PublishedAndCreatedAt):
 
 
 class Location(PublishedAndCreatedAt):
-    name = models.CharField('Название места', max_length=FIELDS_MAX_LENGTH)
+    name = models.CharField(
+        max_length=FIELDS_MAX_LENGTH,
+        verbose_name='Название места'
+    )
 
     class Meta(PublishedAndCreatedAt.Meta):
         verbose_name = 'местоположение'
@@ -37,27 +45,38 @@ class Location(PublishedAndCreatedAt):
 
 
 class Post(PublishedAndCreatedAt):
-    title = models.CharField('Заголовок', max_length=FIELDS_MAX_LENGTH)
-    text = models.TextField('Текст')
-    image = models.ImageField('Изображение', upload_to='posts/', blank=True)
+    title = models.CharField(
+        max_length=FIELDS_MAX_LENGTH,
+        verbose_name='Заголовок'
+    )
+    text = models.TextField(
+        verbose_name='Текст'
+    )
+    image = models.ImageField(
+        upload_to='posts/',
+        blank=True,
+        verbose_name='Изображение'
+    )
     pub_date = models.DateTimeField(
-        'Дата и время публикации',
+        verbose_name='Дата и время публикации',
         help_text='Если установить дату и время в будущем — '
                   'можно делать отложенные публикации.'
     )
     author = models.ForeignKey(
         User,
         on_delete=models.CASCADE,
-        verbose_name='Автор публикации',
+        verbose_name='Автор публикации'
     )
     location = models.ForeignKey(
         Location,
-        blank=True, null=True,
+        blank=True,
+        null=True,
         on_delete=models.SET_NULL,
         verbose_name='Местоположение'
     )
     category = models.ForeignKey(
-        Category, null=True,
+        Category,
+        null=True,
         on_delete=models.SET_NULL,
         verbose_name='Категория'
     )
@@ -66,22 +85,34 @@ class Post(PublishedAndCreatedAt):
         default_related_name = 'posts'
         verbose_name = 'публикация'
         verbose_name_plural = 'Публикации'
-        ordering = ('-pub_date', )
+        ordering = ('-pub_date',)
 
     def __str__(self) -> str:
         return self.title[:STR_LENGTH]
 
 
 class Comment(models.Model):
+    id = models.BigAutoField(
+        primary_key=True, verbose_name='Идентификатор',
+    )
     post = models.ForeignKey(
-        Post, on_delete=models.CASCADE, related_name='comments',
-        verbose_name='Публикация',
+        Post,
+        on_delete=models.CASCADE,
+        related_name='comments',
+        verbose_name='Публикация'
     )
     author = models.ForeignKey(
-        User, on_delete=models.CASCADE, verbose_name='Автор',
+        User,
+        on_delete=models.CASCADE,
+        verbose_name='Автор'
     )
-    text = models.TextField('Текст комментария')
-    created_at = models.DateTimeField('Добавлено', auto_now_add=True)
+    text = models.TextField(
+        verbose_name='Текст комментария'
+    )
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+        verbose_name='Добавлено'
+    )
 
     class Meta:
         ordering = ('created_at', 'pk')
